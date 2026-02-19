@@ -1,0 +1,38 @@
+---
+- name: Install MariaDB and slurmdbd
+  apt:
+    name:
+      - mariadb-server
+      - slurmdbd
+    state: present
+
+- name: Ensure MariaDB running
+  service:
+    name: mariadb
+    state: started
+    enabled: yes
+
+- name: Create Slurm DB and user (simple idempotent SQL)
+  mysql_db:
+    name: "{{ slurmdbd_dbname }}"
+    state: present
+  become: true
+
+- name: Ensure slurmdbd.conf is in place
+  template:
+    src: slurmdbd.conf.j2
+    dest: /etc/slurm-llnl/slurmdbd.conf
+    owner: root
+    group: root
+    mode: '0600'
+
+- name: Ensure slurmdbd service running
+  service:
+    name: slurmdbd
+    state: started
+    enabled: yes
+
+- name: Initialize SlurmDBD schema (manual step)
+  debug:
+    msg: |
+      After deployment run: `sacctmgr add cluster {{$cluster_name}}\n sacctmgr create user <username>`

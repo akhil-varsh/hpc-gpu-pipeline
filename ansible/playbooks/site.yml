@@ -1,0 +1,23 @@
+---
+- name: Configure head (controller) and shared services
+  hosts: head
+  become: true
+  roles:
+    - common
+    - munge
+    - nfs_server
+    - slurm
+    - slurmdbd
+    - prometheus
+    - grafana
+    - postfix
+
+- name: Configure compute nodes (slurmd)
+  hosts: compute
+  become: true
+  roles:
+    - common
+    - munge
+    - nfs_client
+    - slurm
+    - prometheus

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.retry
+*.log
+*.db
+/secrets.yml
+/.vagrant/
+/.idea/
+/node_modules/

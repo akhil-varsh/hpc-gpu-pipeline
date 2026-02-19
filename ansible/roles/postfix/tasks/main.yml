@@ -1,0 +1,25 @@
+---
+- name: Install Postfix
+  apt:
+    name: postfix
+    state: present
+
+- name: Configure Postfix relayhost
+  lineinfile:
+    path: /etc/postfix/main.cf
+    regexp: '^relayhost ='
+    line: "relayhost = {{ smtp_relay }}"
+    create: yes
+  notify: Restart postfix
+
+- name: Ensure postfix running
+  service:
+    name: postfix
+    state: started
+    enabled: yes
+
+handlers:
+  - name: Restart postfix
+    service:
+      name: postfix
+      state: restarted

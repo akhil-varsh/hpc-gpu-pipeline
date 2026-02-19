@@ -1,0 +1,18 @@
+---
+cluster_name: slurm-hpc
+control_machine: head01
+shared_dir: /shared
+slurm_user: slurm
+slurm_group: slurm
+# Number of compute nodes in example inventory (used to render slurm.conf)
+compute_count: 20
+# GRES config — set GPUs per node (change per-node overrides in inventory if required)
+gpus_per_node: 4
+# Postfix relay host (set to your institutional SMTP relay)
+smtp_relay: "smtp.example.edu"
+# SlurmDBD / MariaDB credentials (change before deploy)
+slurmdbd_dbname: slurm_acct_db
+slurmdbd_dbuser: slurm
+slurmdbd_dbpass: "CHANGE_ME"
+# Prometheus config
+prometheus_scrape_interval: 15s

@@ -1,0 +1,32 @@
+---
+- name: Install NFS server
+  apt:
+    name: nfs-kernel-server
+    state: present
+
+- name: Create shared directory
+  file:
+    path: "{{ shared_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0775'
+
+- name: Export /shared
+  copy:
+    dest: /etc/exports.d/shared.exports
+    content: "{{ shared_dir }} *(rw,sync,no_root_squash)
+"
+  notify: Reload NFS
+
+- name: Ensure NFS server running
+  service:
+    name: nfs-kernel-server
+    state: started
+    enabled: yes
+
+handlers:
+  - name: Reload NFS
+    service:
+      name: nfs-kernel-server
+      state: restarted

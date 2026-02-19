@@ -1,0 +1,16 @@
+---
+- name: Install Prometheus node exporter
+  apt:
+    name: prometheus-node-exporter
+    state: present
+  ignore_errors: yes
+
+- name: Ensure node exporter running
+  service:
+    name: prometheus-node-exporter
+    state: started
+    enabled: yes
+
+- name: (Optional) Deploy slurm exporter (assumes binary/package available)
+  debug:
+    msg: "Install and configure slurm_exporter on control node for Slurm metrics (prometheus exporter)."

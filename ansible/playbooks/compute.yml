@@ -1,0 +1,10 @@
+---
+- name: Compute node configuration
+  hosts: compute
+  become: true
+  roles:
+    - common
+    - munge
+    - nfs_client
+    - slurm
+    - prometheus

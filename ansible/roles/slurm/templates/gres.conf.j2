@@ -1,0 +1,5 @@
+# gres.conf template — maps GPUs per node
+# Example: Name=gpu Type=tesla File=/dev/nvidia0
+{% for i in range(0, gpus_per_node | int) %}
+Name=gpu File=/dev/nvidia{{ i }}
+{% endfor %}

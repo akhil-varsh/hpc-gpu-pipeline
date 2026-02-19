@@ -1,0 +1,46 @@
+---
+- name: Install munge packages
+  apt:
+    name: libmunge2, munge
+    state: present
+
+- name: Ensure /etc/munge directory exists
+  file:
+    path: /etc/munge
+    state: directory
+    owner: munge
+    group: munge
+    mode: '0700'
+
+- name: Create/distribute munge key (head only)
+  when: inventory_hostname == control_machine
+  block:
+    - name: Generate a munge key if missing
+      command: /usr/sbin/create-munge-key
+      args:
+        creates: /etc/munge/munge.key
+
+    - name: Read munge key
+      slurp:
+        src: /etc/munge/munge.key
+      register: munge_key_b64
+
+    - name: Set munge key as fact
+      set_fact:
+        munge_key: "{{ munge_key_b64.content }}"
+
+- name: Deploy munge key to clients
+  when: inventory_hostname != control_machine
+  copy:
+    content: "{{ munge_key | default('') | b64decode }}"
+    dest: /etc/munge/munge.key
+    owner: munge
+    group: munge
+    mode: '0400'
+  delegate_to: "{{ control_machine }}"
+
+- name: Ensure munge service running
+  service:
+    name: munge
+    state: started
+    enabled: yes

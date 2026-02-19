@@ -1,0 +1,26 @@
+---
+- name: Ensure apt cache is up to date
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install common packages
+  apt:
+    name:
+      - build-essential
+      - htop
+      - python3-apt
+      - mailutils
+    state: present
+
+- name: Ensure slurm user/group exists
+  group:
+    name: "{{ slurm_group }}"
+    state: present
+
+- user:
+    name: "{{ slurm_user }}"
+    group: "{{ slurm_group }}"
+    system: yes
+    create_home: no
+    shell: /sbin/nologin

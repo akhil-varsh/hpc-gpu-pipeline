@@ -1,0 +1,14 @@
+---
+# (Optional separate playbook for head-only tasks)
+- name: Head node configuration
+  hosts: head
+  become: true
+  roles:
+    - common
+    - munge
+    - nfs_server
+    - slurm
+    - slurmdbd
+    - grafana
+    - prometheus
+    - postfix

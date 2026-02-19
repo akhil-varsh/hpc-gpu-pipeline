@@ -1,0 +1,8 @@
+---
+slurm_packages:
+  - slurm-wlm
+  - slurm-wlm-basic-plugins
+  - slurmctld
+  - slurmd
+  - slurm-client
+slurm_conf_path: /etc/slurm-llnl/slurm.conf

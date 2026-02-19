@@ -1,0 +1,12 @@
+global:
+  scrape_interval: {{ prometheus_scrape_interval | default('15s') }}
+
+scrape_configs:
+  - job_name: 'node_exporter'
+    static_configs:
+      - targets: ['{{ control_machine }}:9100']
+      - targets: [{% for i in range(1, compute_count|int + 1) %}'compute{{ "%02d" % i }}:9100'{% if not loop.last %}, {% endif %}{% endfor %}]
+
+  - job_name: 'slurm_exporter'
+    static_configs:
+      - targets: ['{{ control_machine }}:9177']

@@ -1,0 +1,21 @@
+---
+- name: Install NFS client packages
+  apt:
+    name: nfs-common
+    state: present
+
+- name: Create mountpoint
+  file:
+    path: "{{ shared_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Ensure /etc/fstab contains shared mount
+  mount:
+    path: "{{ shared_dir }}"
+    src: "{{ hostvars[control_machine].ansible_host | default(control_machine) }}:{{ shared_dir }}"
+    fstype: nfs
+    opts: defaults,_netdev
+    state: mounted

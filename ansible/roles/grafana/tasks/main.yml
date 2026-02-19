@@ -1,0 +1,22 @@
+---
+- name: Install Grafana package
+  apt:
+    name: grafana
+    state: present
+  ignore_errors: yes
+
+- name: Ensure grafana-server running
+  service:
+    name: grafana-server
+    state: started
+    enabled: yes
+
+- name: Copy default dashboards (manual import may be required)
+  copy:
+    src: "../../../monitoring/grafana/dashboards/slurm_overview.json"
+    dest: /tmp/slurm_overview.json
+  delegate_to: "{{ control_machine }}"
+
+- name: NOTE - import /tmp/slurm_overview.json into Grafana UI
+  debug:
+    msg: "Import /tmp/slurm_overview.json into Grafana (or use Grafana provisioning)."

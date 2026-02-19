@@ -1,0 +1,47 @@
+---
+- name: Add Slurm apt repository (Ubuntu) — NOTE: may require vendor repo
+  apt_repository:
+    repo: 'ppa:ubuntuhpc/slurm'
+    state: present
+  become: true
+  ignore_errors: yes
+
+- name: Install slurm packages
+  apt:
+    name:
+      - slurm-wlm
+      - slurm-wlm-basic-plugins
+      - slurmctld
+      - slurmd
+      - slurm-client
+    state: present
+
+- name: Deploy slurm.conf
+  template:
+    src: slurm.conf.j2
+    dest: /etc/slurm-llnl/slurm.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Deploy gres.conf
+  template:
+    src: gres.conf.j2
+    dest: /etc/slurm-llnl/gres.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Ensure slurmctld running on control node
+  when: inventory_hostname == control_machine
+  service:
+    name: slurmctld
+    state: started
+    enabled: yes
+
+- name: Ensure slurmd running on compute nodes
+  when: inventory_hostname != control_machine
+  service:
+    name: slurmd
+    state: started
+    enabled: yes
